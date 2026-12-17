@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- EDIT HERE: Browser tab title -->
+  <title>sorrry babyyyy ...</title>
+
+  <!-- Google Fonts: Caveat (handwritten), Quicksand (body/UI), Nunito (flip card text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Nunito:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =========================================================
+       1. PASTEL SCRAPBOOK DESIGN TOKENS
+       ========================================================= */
+    :root {
+      --bg-cream: #fff8f2;
+      --bg-warm: #fdf4ec;
+      --dot-color: #e9d6ca;
+      --paper-white: #fffdf9;
+      --blush: #f4c4c4;
+      --blush-soft: #fce6e6;
+      --rose: #d88c9a;
+      --rose-dark: #b85d70;
+      --butter: #fff2c6;
+      --mint: #dff2e8;
+      --lavender: #ebe4fa;
+      --peach: #ffe5d6;
+      --ink: #4a3538;
+      --ink-muted: #7c6366;
+      --line-soft: rgba(74, 53, 56, 0.1);
+      --notebook-line: rgba(233, 214, 202, 0.65);
+      --margin-pink: rgba(216, 140, 154, 0.42);
+
+      --shadow-paper: 0 14px 36px rgba(74, 53, 56, 0.08), 0 3px 10px rgba(74, 53, 56, 0.04);
+      --shadow-card: 0 10px 24px rgba(74, 53, 56, 0.08), 0 2px 6px rgba(74, 53, 56, 0.04);
+
+      --font-hand: 'Caveat', 'Brush Script MT', cursive;
+      --font-ui: 'Quicksand', system-ui, -apple-system, sans-serif;
+      --font-card: 'Nunito', system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      color: var(--ink);
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(var(--dot-color) 1.25px, transparent 1.25px),
+        radial-gradient(circle at 14% 16%, rgba(244, 196, 196, 0.35), transparent 36%),
+        radial-gradient(circle at 86% 78%, rgba(223, 242, 232, 0.45), transparent 40%),
+        linear-gradient(180deg, var(--bg-cream) 0%, var(--bg-warm) 100%);
+      background-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%;
+      line-height: 1.7;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body.envelope-locked {
+      overflow: hidden;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--rose-dark);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .container-wide {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Ambient floating tiny hearts */
+    #ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .ambient-bit {
+      position: absolute;
+      bottom: -24px;
+      opacity: 0;
+      user-select: none;
+      animation: driftUp linear forwards;
+    }
+
+    @keyframes driftUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.35; }
+      100% {
+        transform: translateY(-108vh) translateX(var(--drift, 28px)) rotate(var(--spin, 30deg)) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    /* Translucent masking tape strip */
+    .washi-tape {
+      position: absolute;
+      width: 88px;
+      height: 22px;
+      border-radius: 3px;
+      opacity: 0.88;
+      box-shadow: 0 2px 5px rgba(74, 53, 56, 0.08);
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.48) 0px,
+        rgba(255, 255, 255, 0.48) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+
+    .tape-blush { background-color: rgba(244, 196, 196, 0.85); }
+    .tape-mint { background-color: rgba(223, 242, 232, 0.94); }
+    .tape-butter { background-color: rgba(255, 242, 198, 0.94); }
+    .tape-lavender { background-color: rgba(235, 228, 250, 0.94); }
+    .tape-peach { background-color: rgba(255, 229, 214, 0.92); }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      padding-bottom: 36px;
+    }
+
+    /* =========================================================
+       2. SECTION 1 — ANIMATED OPENING ENVELOPE GATE
+       ========================================================= */
+    #envelope-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(var(--dot-color) 1.2px, transparent 1.2px),
+        radial-gradient(circle at 22% 20%, rgba(244, 196, 196, 0.42), transparent 44%),
+        radial-gradient(circle at 78% 82%, rgba(235, 228, 250, 0.48), transparent 44%);
+      background-size: 22px 22px, 100% 100%, 100% 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.75s ease, visibility 0.75s ease;
+    }
+
+    #envelope-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-for-label {
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: lowercase;
+      color: var(--rose-dark);
+      background: var(--blush-soft);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .envelope-title-label {
+      font-family: var(--font-hand);
+      font-size: clamp(2.1rem, 6vw, 2.85rem);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 24px;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .envelope-stage {
+      position: relative;
+      width: min(332px, 88vw);
+      height: 218px;
+      perspective: 1000px;
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--peach);
+      border-radius: 14px;
+      box-shadow: 0 20px 44px rgba(74, 53, 56, 0.14), 0 4px 12px rgba(74, 53, 56, 0.06);
+      border: 1px solid rgba(74, 53, 56, 0.08);
+      overflow: hidden;
+    }
+
+    .envelope-note-peek {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 10px;
+      height: 82%;
+      background: var(--paper-white);
+      border-radius: 8px;
+      border: 1px solid var(--line-soft);
+      box-shadow: 0 2px 10px rgba(74, 53, 56, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+    }
+
+    .envelope-note-peek span {
+      font-family: var(--font-hand);
+      font-size: 1.65rem;
+      color: var(--rose-dark);
+    }
+
+    .envelope-stage.is-open .envelope-note-peek {
+      transform: translateY(-68px);
+    }
+
+    .envelope-fold-left {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: #fae0d0;
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+    }
+
+    .envelope-fold-right {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: #f5d6c6;
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+    }
+
+    .envelope-fold-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background: #fceddf;
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      border-top: 1px solid rgba(74, 53, 56, 0.05);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: #f7d9c9;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s linear 0.32s;
+      z-index: 5;
+      filter: drop-shadow(0 4px 6px rgba(74, 53, 56, 0.08));
+    }
+
+    .envelope-stage.is-open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .wax-seal-btn {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: radial-gradient(circle at 34% 30%, #e49aa8, var(--rose) 62%, var(--rose-dark));
+      box-shadow:
+        0 8px 18px rgba(184, 93, 112, 0.38),
+        inset 0 2px 5px rgba(255, 255, 255, 0.35),
+        inset 0 -3px 7px rgba(74, 53, 56, 0.2);
+      color: #fff9f7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-ui);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      transition: transform 0.25s ease, opacity 0.3s ease;
+    }
+
+    .wax-seal-btn .seal-heart {
+      font-size: 1.1rem;
+      margin-bottom: 1px;
+    }
+
+    .wax-seal-btn::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 249, 247, 0.6);
+    }
+
+    .wax-seal-btn:hover {
+      transform: translate(-50%, -50%) scale(1.07);
+    }
+
+    .wax-seal-btn:active {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+
+    .envelope-stage.is-open .wax-seal-btn {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.7);
+      pointer-events: none;
+    }
+
+    .envelope-hint {
+      margin-top: 22px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* =========================================================
+       3. SECTION 2 — INTRO HEADER
+       ========================================================= */
+    .intro-header {
+      text-align: center;
+      padding: 66px 20px 26px;
+    }
+
+    .intro-pill {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--rose-dark);
+      background: var(--blush-soft);
+      border: 1px solid rgba(216, 140, 154, 0.35);
+      padding: 5px 15px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .intro-header h1 {
+      font-family: var(--font-hand);
+      font-size: clamp(2.8rem, 7.2vw, 4.1rem);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .intro-header p {
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    /* Section spacing & headings */
+    .section {
+      padding: 36px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-hand);
+      font-size: clamp(2.15rem, 5vw, 2.7rem);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    /* =========================================================
+       4. SECTION 3 — LINED STATIONERY LETTER PAPER
+       ========================================================= */
+    .letter-card {
+      position: relative;
+      max-width: 650px;
+      margin: 12px auto 0;
+      background-color: var(--paper-white);
+      background-image: linear-gradient(to bottom, transparent 33px, var(--notebook-line) 34px);
+      background-size: 100% 34px;
+      border-radius: 16px;
+      padding: 48px 36px 40px 58px;
+      box-shadow: var(--shadow-paper);
+      border: 1px solid var(--line-soft);
+      transform: rotate(-0.4deg);
+    }
+
+    /* Subtle pink margin line */
+    .letter-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 38px;
+      width: 1.5px;
+      background: var(--margin-pink);
+      pointer-events: none;
+    }
+
+    .letter-tape-top {
+      top: -11px;
+      left: 50%;
+      width: 112px;
+      height: 24px;
+      transform: translateX(-50%) rotate(-1.5deg);
+    }
+
+    .letter-pink-pill {
+      display: inline-block;
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #a84461;
+      background-color: #fce2ea;
+      border: 1px solid #f2b8c9;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      line-height: 1.3;
+    }
+
+    .letter-body p {
+      font-family: var(--font-ui);
+      font-size: 0.99rem;
+      font-weight: 500;
+      line-height: 1.88;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .letter-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .letter-signoff {
+      text-align: right;
+      margin-top: 28px;
+      font-family: var(--font-hand);
+      color: var(--ink-muted);
+      line-height: 1.1;
+    }
+
+    .letter-signoff span {
+      display: block;
+      font-size: 1.55rem;
+    }
+
+    .letter-signoff strong {
+      display: block;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--rose-dark);
+    }
+
+    /* =========================================================
+       5. SECTION 4 — 3 INTERACTIVE 3D FLIP NOTE CARDS
+       Uses display: grid + grid-area: 1 / 1 so cards ALWAYS
+       auto-expand to fit every single line with zero clipping.
+       ========================================================= */
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .flip-card {
+      perspective: 1200px;
+      background: none;
+      border: none;
+      padding: 0;
+      width: 100%;
+      cursor: pointer;
+      display: block;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .flip-card-inner {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card.is-flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      grid-area: 1 / 1;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform-style: preserve-3d;
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--line-soft);
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Front face */
+    .flip-front {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: 28px 20px;
+    }
+
+    .flip-front.bg-blush {
+      background: var(--blush-soft);
+      border-color: rgba(216, 140, 154, 0.35);
+    }
+
+    .flip-front.bg-lavender {
+      background: var(--lavender);
+      border-color: rgba(164, 148, 206, 0.35);
+    }
+
+    .flip-front.bg-mint {
+      background: var(--mint);
+      border-color: rgba(130, 180, 156, 0.35);
+    }
+
+    .flip-num {
+      font-family: var(--font-ui);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .flip-front-title {
+      font-family: var(--font-hand);
+      font-size: 2.35rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink);
+      margin: auto 0;
+    }
+
+    .flip-cue {
+      display: inline-block;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: rgba(255, 253, 249, 0.8);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Back face */
+    .flip-back {
+      background: var(--paper-white);
+      transform: rotateY(180deg);
+      padding: 22px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      border-color: rgba(216, 140, 154, 0.32);
+    }
+
+    .flip-back.tint-blush { background: #fff9f9; }
+    .flip-back.tint-lavender { background: #fbfaff; }
+    .flip-back.tint-mint { background: #f8fcf9; }
+
+    .flip-back-label {
+      font-family: var(--font-hand);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--rose-dark);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(216, 140, 154, 0.35);
+    }
+
+    .flip-back-lines {
+      font-family: var(--font-card);
+      font-size: 0.92rem;
+      font-weight: 500;
+      line-height: 1.55;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 14px;
+    }
+
+    .flip-back-hint {
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      text-align: center;
+      margin-top: auto;
+      padding-top: 6px;
+      opacity: 0.85;
+    }
+
+    /* =========================================================
+       6. SECTION 5 — 4 PASTEL STICKY NOTES (2x2 Grid)
+       ========================================================= */
+    .sticky-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .sticky-note {
+      position: relative;
+      min-height: 170px;
+      border-radius: 12px;
+      padding: 34px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(74, 53, 56, 0.06);
+      transition: transform 0.25s ease;
+    }
+
+    .sticky-tape {
+      top: -9px;
+      left: 50%;
+      width: 66px;
+      height: 18px;
+      transform: translateX(-50%) rotate(-2deg);
+    }
+
+    .sticky-note:nth-child(1) { background: var(--butter); transform: rotate(-1.5deg); }
+    .sticky-note:nth-child(2) { background: var(--blush-soft); transform: rotate(1.2deg); }
+    .sticky-note:nth-child(3) { background: var(--mint); transform: rotate(-1deg); }
+    .sticky-note:nth-child(4) { background: var(--lavender); transform: rotate(1.5deg); }
+
+    .sticky-note:hover {
+      transform: rotate(0deg) translateY(-4px);
+    }
+
+    .sticky-title {
+      font-family: var(--font-hand);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .sticky-text {
+      font-family: var(--font-ui);
+      font-size: 0.92rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================
+       7. SECTION 6 — ZERO-PRESSURE CLOSING CARD
+       ========================================================= */
+    .closing-card {
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--paper-white);
+      border-radius: 18px;
+      padding: 38px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-paper);
+      border: 1px solid var(--line-soft);
+    }
+
+    .closing-card h2 {
+      font-family: var(--font-hand);
+      font-size: clamp(2.1rem, 5vw, 2.6rem);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .closing-card p {
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      max-width: 440px;
+      margin: 0 auto 24px;
+      line-height: 1.7;
+    }
+
+    .replay-btn {
+      font-family: var(--font-ui);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #fff9f7;
+      background: var(--rose);
+      border: none;
+      border-radius: 999px;
+      padding: 13px 28px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(184, 93, 112, 0.28);
+      transition: transform 0.22s ease, background 0.22s ease;
+    }
+
+    .replay-btn:hover {
+      background: var(--rose-dark);
+      transform: translateY(-2px);
+    }
+
+    .replay-btn:active {
+      transform: scale(0.97);
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px 20px 54px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================
+       8. RESPONSIVE BREAKPOINTS
+       ========================================================= */
+    @media (max-width: 899px) {
+      .flip-grid {
+        grid-template-columns: 1fr;
+        max-width: 460px;
+        margin: 0 auto;
+      }
+      .flip-card-inner {
+        min-height: 300px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .letter-card {
+        padding: 44px 20px 34px 36px;
+        transform: rotate(0deg);
+      }
+      .letter-card::before {
+        left: 22px;
+      }
+      .sticky-grid {
+        grid-template-columns: 1fr;
+        max-width: 320px;
+      }
+      .sticky-note {
+        transform: rotate(0deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body class="envelope-locked">
+
+  <!-- Soft ambient tiny floating hearts -->
+  <div id="ambient-layer" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       SECTION 1 — ANIMATED OPENING ENVELOPE GATE
+       ========================================================= -->
+  <div id="envelope-overlay" role="dialog" aria-modal="true" aria-label="Open apology envelope">
+    <p class="envelope-for-label">for khushal</p>
+    <p class="envelope-title-label">sorrry babyyyy ...</p>
+
+    <div class="envelope-stage" id="envelope-stage">
+      <div class="envelope-body">
+        <div class="envelope-note-peek">
+          <span>for khushal</span>
+        </div>
+        <div class="envelope-fold-left"></div>
+        <div class="envelope-fold-right"></div>
+        <div class="envelope-fold-bottom"></div>
+      </div>
+      <div class="envelope-flap"></div>
+
+      <button type="button" class="wax-seal-btn" id="open-envelope-btn" aria-label="Tap to open envelope">
+        <span class="seal-heart" aria-hidden="true">♡</span>
+        <span>tap to<br />open</span>
+      </button>
+    </div>
+
+    <p class="envelope-hint">tap the seal to open</p>
+  </div>
+
+  <!-- =========================================================
+       MAIN PAGE CONTENT
+       ========================================================= -->
+  <main>
+
+    <!-- SECTION 2 — INTRO HEADER -->
+    <header class="intro-header container reveal">
+      <span class="intro-pill">for khushal</span>
+      <h1>sorrry babyyyy ...</h1>
+      <p>take ur time reading this, okay?</p>
+    </header>
+
+    <!-- SECTION 3 — LINED STATIONERY LETTER PAPER -->
+    <!-- EDIT HERE: Main apology letter -->
+    <section class="section container" id="letter">
+      <article class="letter-card reveal">
+        <span class="washi-tape tape-blush letter-tape-top" aria-hidden="true"></span>
+
+        <span class="letter-pink-pill">sorrry babyyyy ...</span>
+
+        <div class="letter-body">
+          <p>
+            heyy khushal ik how much i hurt u this past week and srsly it hurts me sooo much too seeing everything go like this because of me i feel really bad abt everything and im sorryyy i js didnt want to send another normal msg and act like its fine i wanted to put some actual effort in so u can see i really do care isliye i made this for u
+          </p>
+          <p>
+            ik i messed up really really bad this time like srsly i said stuff i didnt mean at all and idk how i let myself act like that with u i know i ruin ur mood sometimes by cancelling plans or js being dry and rude out of nowhere and hn u never deserved any of that from me i shouldnt hv done it and knowing u r sitting there upset with a heavy heart because of me makes me feel awful
+          </p>
+          <p>
+            idk what else to even say rn i js feel soo guilty and honestly i hate that i made u feel alone when u actually needed me there i know im not always the best at reassuring u properly in the moment but it doesnt mean i dont care abt u plsss remember this one thing u really matter a lot to me wayyy more than i know how to put into words im actually scared of losing u and losing what we hv
+          </p>
+          <p>
+            u hv always been my fav person to talk to like genuinely i used to call u a gem and i still mean it ab bhi and always will because u r someone i really dont want to lose i know my actions havent shown u that lately and thats completely on me
+          </p>
+          <p>
+            so take ur time okay im not going to make excuses or fight u on anything this time js be completely honest with me abt whatever u r feeling rn whatever u decide i will accept and respect it im not expecting one msg or this to suddenly fix everything i js wanted u to know how sorryyy i am and that i still value u sooo much
+          </p>
+        </div>
+
+        <div class="letter-signoff">
+          <span>with love</span>
+          <strong>Vara</strong>
+        </div>
+      </article>
+    </section>
+
+    <!-- SECTION 4 — 3 INTERACTIVE 3D FLIP NOTE CARDS -->
+    <section class="section container-wide" id="flip-notes">
+      <div class="section-head reveal">
+        <span class="section-label">tap each card to flip</span>
+        <h2>a few honest notes</h2>
+      </div>
+
+      <div class="flip-grid">
+        <!-- EDIT HERE: Flip Card 1 -->
+        <button type="button" class="flip-card reveal" aria-pressed="false" aria-label="Flip card 1: what i messed up">
+          <div class="flip-card-inner">
+            <div class="flip-face flip-front bg-blush">
+              <span class="flip-num">01</span>
+              <span class="flip-front-title">what i messed up</span>
+              <span class="flip-cue">tap to open ↻</span>
+            </div>
+            <div class="flip-face flip-back tint-blush">
+              <div>
+                <div class="flip-back-label">what i messed up</div>
+                <div class="flip-back-lines">
+                  <p>i kept giving u dry replies like ok and js asking baat nhi krni instead of actually trying to make u feel better</p>
+                  <p>i got defensive and snapped out of anger saying harsh stuff i didnt mean at all and bringing up my efforts when i shouldnt hv</p>
+                  <p>i shut down and removed msgs instead of staying there and trying harder to reach u and sort things out</p>
+                  <p>i ruined ur mood by being rude out of nowhere and cancelling plans when u deserved wayyy better from me</p>
+                  <p>worst part is i left u feeling alone to sleep with a heavy heart when u actually needed me there the most</p>
+                  <p>ik all of that really hurt u and hn this whole week is completely on me no excuses</p>
+                </div>
+              </div>
+              <div class="flip-back-hint">tap to flip back</div>
+            </div>
+          </div>
+        </button>
+
+        <!-- EDIT HERE: Flip Card 2 -->
+        <button type="button" class="flip-card reveal" aria-pressed="false" aria-label="Flip card 2: what i meant">
+          <div class="flip-card-inner">
+            <div class="flip-face flip-front bg-lavender">
+              <span class="flip-num">02</span>
+              <span class="flip-front-title">what i meant</span>
+              <span class="flip-cue">tap to open ↻</span>
+            </div>
+            <div class="flip-face flip-back tint-lavender">
+              <div>
+                <div class="flip-back-label">what i meant</div>
+                <div class="flip-back-lines">
+                  <p>when i went quiet or replied ok it was srsly never ego or me acting like i dont care abt u</p>
+                  <p>i js got really overwhelmed and hurt in the moment and honestly i suck at handling fights properly</p>
+                  <p>it doesnt mean i wanted to stop talking to u or leave u hanging i js froze up and thought maybe u didnt want to talk rn</p>
+                  <p>and whatever harsh stuff i said in anger like regretting things plsss know i didnt mean a single word of it</p>
+                  <p>every single effort i made for u came from a real place isliye i never regretted any of it for even one second</p>
+                  <p>i really care abt u wayyy more than i know how to show and im scared of losing what we hv</p>
+                </div>
+              </div>
+              <div class="flip-back-hint">tap to flip back</div>
+            </div>
+          </div>
+        </button>
+
+        <!-- EDIT HERE: Flip Card 3 -->
+        <button type="button" class="flip-card reveal" aria-pressed="false" aria-label="Flip card 3: what i promise">
+          <div class="flip-card-inner">
+            <div class="flip-face flip-front bg-mint">
+              <span class="flip-num">03</span>
+              <span class="flip-front-title">what i promise</span>
+              <span class="flip-cue">tap to open ↻</span>
+            </div>
+            <div class="flip-face flip-back tint-mint">
+              <div>
+                <div class="flip-back-label">what i promise</div>
+                <div class="flip-back-lines">
+                  <p>no more dry ok replies or js asking baat nhi krni and leaving it there when u r upset with me</p>
+                  <p>i wont shut down and unsend msgs or disappear after a fight instead i will actually stay and talk it out</p>
+                  <p>even if i feel overwhelmed or hurt i will tell u clearly instead of snapping and being rude or ruining ur mood</p>
+                  <p>i will check on u and reassure u properly even after fights and leave u a msg after u sleep so u wake up feeling good</p>
+                  <p>ab se i wont let ego or fear come between us hn i really want to do better for u because u still mean sooo much to me and will always be</p>
+                </div>
+              </div>
+              <div class="flip-back-hint">tap to flip back</div>
+            </div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- SECTION 5 — 4 PASTEL STICKY NOTES (2x2 Grid) -->
+    <section class="section container" id="sticky-notes">
+      <div class="section-head reveal">
+        <h2>why we r worth it</h2>
+      </div>
+
+      <div class="sticky-grid">
+        <!-- EDIT HERE: Sticky Note 1 -->
+        <div class="sticky-note reveal">
+          <span class="washi-tape tape-peach sticky-tape" aria-hidden="true"></span>
+          <p class="sticky-text">over 2 years of knowing u and honestly nobody gets me the way u do</p>
+        </div>
+
+        <!-- EDIT HERE: Sticky Note 2 -->
+        <div class="sticky-note reveal">
+          <span class="washi-tape tape-mint sticky-tape" aria-hidden="true"></span>
+          <p class="sticky-text">around u i dont hv to act different or pretend im fine and hn that feels really safe</p>
+        </div>
+
+        <!-- EDIT HERE: Sticky Note 3 -->
+        <div class="sticky-note reveal">
+          <span class="washi-tape tape-butter sticky-tape" aria-hidden="true"></span>
+          <p class="sticky-text">even the most random late night vcs and dumb talks with u make my whole day wayyy better</p>
+        </div>
+
+        <!-- EDIT HERE: Sticky Note 4 -->
+        <div class="sticky-note reveal">
+          <span class="washi-tape tape-blush sticky-tape" aria-hidden="true"></span>
+          <p class="sticky-text">all our inside jokes and working on random stuff together honestly mean soooo much to me</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6 — ZERO-PRESSURE CLOSING CARD -->
+    <section class="section container" id="closing">
+      <div class="closing-card reveal">
+        <h2>i hope this made u smile even a little</h2>
+        <p>i js wanted u to open this and actually feel cared for and valued because u deserve soft efforts too and hn u r really worth putting all this time into khushal</p>
+        <button type="button" class="replay-btn" id="replay-envelope-btn">
+          open envelope again
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    made with <svg aria-label="love" role="img" viewBox="0 0 24 24" width="14" height="14" fill="#e58ea7" style="vertical-align: -2px; display: inline-block; margin: 0 2px;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> for khushal
+  </footer>
+
+  <!-- =========================================================
+       VANILLA JS INTERACTIONS
+       ========================================================= -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* 1. OPENING ENVELOPE GATE & REPLAY */
+      const envelopeOverlay = document.getElementById('envelope-overlay');
+      const envelopeStage = document.getElementById('envelope-stage');
+      const openEnvelopeBtn = document.getElementById('open-envelope-btn');
+      const replayEnvelopeBtn = document.getElementById('replay-envelope-btn');
+      let heartsStarted = false;
+
+      openEnvelopeBtn.addEventListener('click', () => {
+        envelopeStage.classList.add('is-open');
+        setTimeout(() => {
+          envelopeOverlay.classList.add('is-hidden');
+          document.body.classList.remove('envelope-locked');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          if (!prefersReducedMotion && !heartsStarted) {
+            heartsStarted = true;
+            startAmbientHearts();
+          }
+        }, 850);
+      });
+
+      replayEnvelopeBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        envelopeStage.classList.remove('is-open');
+        envelopeOverlay.classList.remove('is-hidden');
+        document.body.classList.add('envelope-locked');
+      });
+
+      /* 2. SUBTLE FLOATING PAPER HEART ACCENTS */
+      const ambientLayer = document.getElementById('ambient-layer');
+      const heartColors = ['#f4c4c4', '#d88c9a', '#ebe4fa', '#dff2e8', '#ffe5d6'];
+
+      function spawnAmbientHeart() {
+        const el = document.createElement('span');
+        el.className = 'ambient-bit';
+        el.textContent = '♡';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.color = heartColors[Math.floor(Math.random() * heartColors.length)];
+        el.style.fontSize = (11 + Math.random() * 9) + 'px';
+        el.style.setProperty('--drift', (Math.random() * 56 - 28) + 'px');
+        el.style.setProperty('--spin', (Math.random() * 60 - 30) + 'deg');
+        const duration = 10 + Math.random() * 7;
+        el.style.animationDuration = duration + 's';
+
+        ambientLayer.appendChild(el);
+        setTimeout(() => el.remove(), duration * 1000);
+      }
+
+      function startAmbientHearts() {
+        for (let i = 0; i < 6; i++) {
+          setTimeout(spawnAmbientHeart, i * 450);
+        }
+        setInterval(spawnAmbientHeart, 2200);
+      }
+
+      /* 3. SCROLL REVEAL (IntersectionObserver) */
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !prefersReducedMotion) {
+        const observer = new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      /* 4. INTERACTIVE 3D FLIP NOTE CARDS */
+      document.querySelectorAll('.flip-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const flipped = card.classList.toggle('is-flipped');
+          card.setAttribute('aria-pressed', String(flipped));
+        });
+      });
+    });
+  </script>
+</body>
+</html>
